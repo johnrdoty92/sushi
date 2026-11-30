@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.3](https://github.com/johnrdoty92/sushi/compare/frontend-v1.0.2...frontend-v1.0.3) (2026-11-30)
+
+
+### Bug Fixes
+
+* add error message on connection lost ([5796dbe](https://github.com/johnrdoty92/sushi/commit/5796dbeda7f9d8027473d2d9217a2c17e6263636))
+* add error messages on home screen ([e0748c2](https://github.com/johnrdoty92/sushi/commit/e0748c2854391d936cc57dc51e20b58704c37b47))
+* add prompt on game start ([c8fcbb6](https://github.com/johnrdoty92/sushi/commit/c8fcbb6c2e2cf1db3495a48cfd115def22c28bac))
+* add room check before joining ([fba6d90](https://github.com/johnrdoty92/sushi/commit/fba6d90b4b16227b5194a88531512ae477aed548))
+* prevent click on timer ([452fab6](https://github.com/johnrdoty92/sushi/commit/452fab625ee83df7daf3bc9704df230f7832a712))
+* properly set check arg ([c9276c2](https://github.com/johnrdoty92/sushi/commit/c9276c2e95e3259bc875dfaf33aa2f4e1560d3d4))
+* simplify invitation instructions ([02d9159](https://github.com/johnrdoty92/sushi/commit/02d91596810afe0551a2010d8793e3e65f704821))
+
 ## [1.0.2](https://github.com/johnrdoty92/sushi/compare/frontend-v1.0.1...frontend-v1.0.2) (2026-11-24)
 
 
