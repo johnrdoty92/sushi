@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Paper } from "@/components/ui/paper";
 import { Spinner } from "@/components/ui/spinner";
@@ -11,6 +11,16 @@ import { useNavigate, useSearchParams } from "react-router";
 import useSWRMutation from "swr/mutation";
 import sooshee from "@/assets/sooshee.webp";
 import { Nigiri } from "./components/Nigiri";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
+const extractErrorMessage = (error: unknown): string | null => {
+  return typeof error === "object" &&
+    error &&
+    "message" in error &&
+    typeof error.message === "string"
+    ? error.message
+    : null;
+};
 
 const BackButton = () => {
   const setSearchParams = useSearchParams()[1];
@@ -30,7 +40,7 @@ const isValidNickname = (input: string): boolean => {
 const CreateRoomForm = () => {
   const [nickname, setNickname] = useState("");
   const navigate = useNavigate();
-  const { trigger, isMutating } = useSWRMutation("/rooms", createRoom, {
+  const { trigger, isMutating, error } = useSWRMutation("/rooms", createRoom, {
     onSuccess: (data) => navigate(`rooms/${data}?name=${nickname}`),
   });
 
@@ -68,6 +78,13 @@ const CreateRoomForm = () => {
             "Create"
           )}
         </Button>
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {extractErrorMessage(error) ?? "Unknown error occurred."}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <BackButton />
       </form>
     </Paper>
@@ -77,6 +94,7 @@ const CreateRoomForm = () => {
 const JoinRoomForm = () => {
   const [nickname, setNickname] = useState("");
   const [roomCode, setRoomCode] = useState("");
+  const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
   const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
@@ -84,10 +102,22 @@ const JoinRoomForm = () => {
     if (isValidNickname(input)) setNickname(input);
   };
 
+  const handleRoomCodeChange: ChangeEventHandler<HTMLInputElement> = (e) => {
+    const input = e.target.value.toUpperCase();
+    const isLettersOnly = /^[A-Z]*\s?[A-Z]*$/.test(input);
+    if (isLettersOnly) {
+      setError(null);
+      setRoomCode(input);
+    }
+  };
+
   const handleJoin: SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
     const [word1, word2] = roomCode.split(" ");
-    if (!word1 || !word2) return; // TODO: add GET to confirm existence of game
+    if (!word1 || !word2) {
+      setError("Invalid room code");
+      return;
+    }
     navigate(`/rooms/${word1}-${word2}?name=${nickname}`.toLowerCase());
   };
 
@@ -110,8 +140,10 @@ const JoinRoomForm = () => {
             autoComplete="off"
             className="text-lg py-6"
             value={roomCode}
-            onChange={(e) => setRoomCode(e.target.value.toUpperCase())}
+            onChange={handleRoomCodeChange}
+            aria-invalid={!!error}
           />
+          {error ? <FieldError>{error}</FieldError> : null}
         </Field>
         <Button disabled={!nickname || !roomCode} size="xl" type="submit" className="mt-5">
           Join
