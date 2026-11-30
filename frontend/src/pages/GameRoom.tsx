@@ -170,7 +170,7 @@ const TimeRemaining = ({ time }: { time: number }) => {
   return (
     <Paper
       className={cn(
-        "absolute font-mono top-1/6 left-1/2 -translate-x-1/2 text-xl text-amber-900 border-amber-900 z-20",
+        "absolute pointer-events-none font-mono top-1/6 left-1/2 -translate-x-1/2 text-xl text-amber-900 border-amber-900 z-20",
         minutes < 1 && seconds <= 5 ? "text-destructive" : "",
       )}
     >{`${pad(minutes)}:${pad(seconds)}:${pad(millis)}`}</Paper>
