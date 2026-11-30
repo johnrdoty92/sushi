@@ -23,7 +23,7 @@ import useSWR from "swr";
 import { Nigiri } from "./components/Nigiri";
 import results from "@/assets/results.webp";
 import { cn } from "cn";
-import { useState, type PropsWithChildren } from "react";
+import { useState, type ComponentProps, type PropsWithChildren } from "react";
 
 const useRoomCode = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -145,7 +145,7 @@ const RoomCode = () => {
   );
 };
 
-const StartButton = () => {
+const StartButton = ({ className, disabled, ...props }: ComponentProps<typeof Button>) => {
   const { slug } = useParams<{ slug: string }>();
   const { trigger, isMutating, data } = useSWRMutation(`/rooms/${slug}`, () =>
     startRoom(slug ?? ""),
@@ -156,7 +156,13 @@ const StartButton = () => {
   };
 
   return (
-    <Button className="w-full" size="xl" onClick={handleStart} disabled={isMutating || !!data}>
+    <Button
+      className={cn("w-full", className)}
+      size="xl"
+      onClick={handleStart}
+      disabled={isMutating || !!data || disabled}
+      {...props}
+    >
       {isMutating ? <Spinner /> : "Start"}
     </Button>
   );
@@ -179,6 +185,8 @@ const TimeRemaining = ({ time }: { time: number }) => {
 
 const Actions = () => {
   const timeRemaining = useConnectionState((s) => s.room.timeRemaining);
+  const playerCount = useConnectionState((s) => s.room.subscribers.length);
+  const isWaitingForPlayers = playerCount < 2;
   const isPendingStart = timeRemaining === -1;
   const isOver = timeRemaining === 0;
   const roomCode = useRoomCode();
@@ -191,11 +199,10 @@ const Actions = () => {
         <p className="font-mono text-center bg-white py-1.5 sm:py-3 rounded-lg border border-orange-300">
           {roomCode}
         </p>
-        <p className="text-center leading-tight sm:leading-normal">
-          {window.navigator.maxTouchPoints > 0 ? "Tap" : "Click"} to move. Collect the soy sauce
-          until time runs out. Press start when everyone is ready!
-        </p>
-        <StartButton />
+        {isWaitingForPlayers ? (
+          <p className="italic text-center opacity-60">Waiting for others to join...</p>
+        ) : null}
+        <StartButton disabled={isWaitingForPlayers} />
       </Paper>
     );
   } else if (!isOver) {
