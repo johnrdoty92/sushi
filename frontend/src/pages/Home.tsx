@@ -96,7 +96,10 @@ const JoinRoomForm = () => {
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
-  const roomCheck = useSWRMutation(roomCode + nickname, (_) => checkRoom(roomCode, nickname));
+  const roomCheck = useSWRMutation(
+    roomCode + nickname,
+    (_, { arg }: { arg: { slug: string; name: string } }) => checkRoom(arg.slug, arg.name),
+  );
 
   const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
     const input = e.target.value;
@@ -114,13 +117,13 @@ const JoinRoomForm = () => {
 
   const handleJoin: SubmitEventHandler<HTMLFormElement> = (e) => {
     e.preventDefault();
-    const [word1, word2] = roomCode.split(" ");
+    const [word1, word2] = roomCode.toLowerCase().split(" ");
     if (!word1 || !word2) {
       setError("Invalid room code");
       return;
     }
     roomCheck
-      .trigger()
+      .trigger({ name: nickname, slug: `${word1}-${word2}` })
       .then(() => navigate(`/rooms/${word1}-${word2}?name=${nickname}`.toLowerCase()));
   };
 
