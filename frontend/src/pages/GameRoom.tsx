@@ -176,7 +176,7 @@ const TimeRemaining = ({ time }: { time: number }) => {
   return (
     <Paper
       className={cn(
-        "absolute pointer-events-none font-mono top-1/6 left-1/2 -translate-x-1/2 text-xl text-amber-900 border-amber-900 z-20",
+        "font-mono text-xl text-center text-amber-900 border-amber-900 z-20",
         minutes < 1 && seconds <= 5 ? "text-destructive" : "",
       )}
     >{`${pad(minutes)}:${pad(seconds)}:${pad(millis)}`}</Paper>
@@ -206,7 +206,14 @@ const Actions = () => {
       </Paper>
     );
   } else if (!isOver) {
-    return <TimeRemaining time={timeRemaining} />;
+    return (
+      <div className="absolute pointer-events-none top-1/6 left-1/2 -translate-x-1/2">
+        <TimeRemaining time={timeRemaining} />
+        <p className="px-2 rounded-sm text-center mt-2 text-fuchsia-100 bg-fuchsia-500/50 animate-bounce">
+          Find the soy sauce!
+        </p>
+      </div>
+    );
   } else {
     return <></>;
   }
@@ -247,6 +254,8 @@ const Connection = ({ children }: PropsWithChildren) => {
   });
   const isAttemptingConnection =
     readyState === ReadyState.UNINSTANTIATED || readyState === ReadyState.CONNECTING;
+
+  return <>{children}</>;
 
   if (isAttemptingConnection) {
     return (
