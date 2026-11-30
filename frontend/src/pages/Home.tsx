@@ -3,7 +3,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Paper } from "@/components/ui/paper";
 import { Spinner } from "@/components/ui/spinner";
-import { createRoom } from "@/lib/requests";
+import { checkRoom, createRoom } from "@/lib/requests";
 import { ChevronLeftIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState, type ChangeEventHandler, type SubmitEventHandler } from "react";
@@ -96,6 +96,7 @@ const JoinRoomForm = () => {
   const [roomCode, setRoomCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const roomCheck = useSWRMutation(roomCode + nickname, (_) => checkRoom(roomCode, nickname));
 
   const handleChange: ChangeEventHandler<HTMLInputElement> = (e) => {
     const input = e.target.value;
@@ -118,7 +119,9 @@ const JoinRoomForm = () => {
       setError("Invalid room code");
       return;
     }
-    navigate(`/rooms/${word1}-${word2}?name=${nickname}`.toLowerCase());
+    roomCheck
+      .trigger()
+      .then(() => navigate(`/rooms/${word1}-${word2}?name=${nickname}`.toLowerCase()));
   };
 
   return (
@@ -145,6 +148,13 @@ const JoinRoomForm = () => {
           />
           {error ? <FieldError>{error}</FieldError> : null}
         </Field>
+        {roomCheck.error ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              {extractErrorMessage(roomCheck.error) ?? "Unable to find room."}
+            </AlertDescription>
+          </Alert>
+        ) : null}
         <Button disabled={!nickname || !roomCode} size="xl" type="submit" className="mt-5">
           Join
         </Button>
