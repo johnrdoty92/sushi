@@ -217,7 +217,10 @@ const Connection = ({ children }: PropsWithChildren) => {
 
   const { readyState } = useWebSocket(`${import.meta.env.VITE_API_URL}/rooms/${slug}`, {
     queryParams: { name: nickname },
-    onClose: reset,
+    onClose: () => {
+      setError("Connection lost unexpectedly.");
+      reset();
+    },
     onError(event) {
       console.warn(event);
       setError("Unable to join room.");
