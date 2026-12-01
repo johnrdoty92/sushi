@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.2](https://github.com/johnrdoty92/sushi/compare/sushi-api/v1.1.1...sushi-api/v1.1.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* add configurable game duration ([99c9502](https://github.com/johnrdoty92/sushi/commit/99c95023da216fdccf79e1c89041153b63d8968f))
+* add logging to server shutdown ([d14edd3](https://github.com/johnrdoty92/sushi/commit/d14edd3966dbc46ebd468d6950ae4e9e67ecdc47))
+* address failing tests ([12d6947](https://github.com/johnrdoty92/sushi/commit/12d6947838c0eb82959042220c4d9782dc14c65c))
+
 ## [1.1.1](https://github.com/johnrdoty92/sushi/compare/sushi-api/v1.1.0...sushi-api/v1.1.1) (2026-11-24)
 
 
