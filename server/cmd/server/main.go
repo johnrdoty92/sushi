@@ -51,11 +51,14 @@ func run(ctx context.Context) error {
 	var wg sync.WaitGroup
 	wg.Go(func() {
 		<-signalCtx.Done()
+		log.Println("shutdown signal received")
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
 			fmt.Fprintf(os.Stderr, "Error shutting down server: %s\n", err)
+			return
 		}
+		log.Println("server stopped")
 	})
 	wg.Wait()
 	return nil
