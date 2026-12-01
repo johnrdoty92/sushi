@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"math/rand/v2"
+	"os"
+	"strconv"
 	"sync"
 	"time"
 
@@ -14,11 +16,11 @@ import (
 )
 
 const (
-	maxSlugAttempts      = 10
-	defaultMessageBuffer = 16
-	itemSpawnIntervalMs  = 3000
-	gameDuration         = time.Minute * 2
-	tickInterval         = time.Millisecond * 100
+	maxSlugAttempts               = 10
+	defaultMessageBuffer          = 16
+	itemSpawnIntervalMs           = 3000
+	defaultGameDurationMultiplier = 1
+	tickInterval                  = time.Millisecond * 100
 )
 
 var (
@@ -96,12 +98,17 @@ type Room struct {
 }
 
 func NewRoom() *Room {
+	var gameDurationMultiplier int = defaultGameDurationMultiplier
+	multiplier := os.Getenv("GAME_DURATION_MULTIPLIER")
+	if value, err := strconv.Atoi(multiplier); err == nil {
+		gameDurationMultiplier = value
+	}
 	return &Room{
 		subscribers:       make(map[*Subscriber]struct{}),
 		items:             make([]item, 0),
 		buffer:            defaultMessageBuffer,
 		itemSpawnInterval: itemSpawnIntervalMs,
-		gameDuration:      gameDuration,
+		gameDuration:      time.Minute * time.Duration(gameDurationMultiplier),
 		now:               time.Now,
 	}
 }
