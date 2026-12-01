@@ -80,24 +80,37 @@ func TestIndex(t *testing.T) {
 	}
 
 	cl.conn.CloseNow()
-	request, _ = http.NewRequest(http.MethodGet, url, nil)
-	response, err = http.DefaultClient.Do(request)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer response.Body.Close()
-	if response.StatusCode != http.StatusOK {
-		t.Errorf("got %v status, want %v", response.StatusCode, http.StatusOK)
-	}
 
-	body, err = io.ReadAll(response.Body)
-	if err := json.Unmarshal(body, &roomCount); err != nil {
-		t.Fatalf("failed to unmarshal: %v", err)
-	}
-	got = roomCount.RunningGames
-	want = 0
-	if got != want {
-		t.Fatalf("got %d, want %d", got, want)
+	deadline := time.Now().Add(2 * time.Second)
+
+	for {
+
+		request, _ = http.NewRequest(http.MethodGet, url, nil)
+		response, err = http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		if response.StatusCode != http.StatusOK {
+			t.Errorf("got %v status, want %v", response.StatusCode, http.StatusOK)
+		}
+
+		body, err = io.ReadAll(response.Body)
+		if err := json.Unmarshal(body, &roomCount); err != nil {
+			t.Fatalf("failed to unmarshal: %v", err)
+		}
+
+		if roomCount.RunningGames == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			got = roomCount.RunningGames
+			want = 0
+			if got != want {
+				t.Fatalf("got %d, want %d", got, want)
+			}
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 
@@ -171,7 +184,7 @@ func TestJoinGame(t *testing.T) {
 		url, close := setupServer(t)
 		defer close()
 
-		_, response, _ := newClient(context.Background(), url+"?name=Alice", "non-existent-slug", "Alice")
+		_, response, _ := newClient(context.Background(), url, "non-existent-slug", "Alice")
 
 		if response.StatusCode != http.StatusNotFound {
 			t.Fatalf("got %d, want %d", response.StatusCode, http.StatusNotFound)
